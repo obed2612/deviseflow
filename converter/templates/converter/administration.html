@@ -1,0 +1,25 @@
+{% extends "converter/base.html" %}
+{% block titre %}Administration{% endblock %}
+{% block contenu %}
+<h1>Administration</h1>
+<p class="lead">{{ nb_utilisateurs }} utilisateur(s) · {{ nb_admins }} administrateur(s)</p>
+<section class="grid3">
+<article class="card"><h2>Plans</h2><ul>
+{% for p in plans %}<li>{{ p.plan }} : {{ p.n }}</li>{% endfor %}</ul></article>
+<article class="card"><h2>Pièces</h2><ul>
+{% for t in totaux %}<li>{{ t.type_piece }} : {{ t.n }} pièce(s), total {{ t.total }}</li>
+{% empty %}<li class="small">Aucune pièce.</li>{% endfor %}</ul></article>
+<article class="card"><h2>Rôles</h2><p>Utilisateur : ses alertes, budgets, factures,
+rapports et abonnement simulé. Administrateur : cette vue d'ensemble.</p></article>
+</section>
+<section class="grid2">
+<div class="card"><h2>Abonnements récents</h2><ul>
+{% for a in abonnements %}<li>{{ a.utilisateur.username }} —
+{{ a.get_plan_display }} · {{ a.get_statut_display }} · {{ a.debut|date:"d/m/Y" }}</li>
+{% empty %}<li class="small">Aucun abonnement.</li>{% endfor %}</ul></div>
+<div class="card"><h2>Notifications récentes</h2><ul>
+{% for n in notifications %}<li>{{ n.cree_le|date:"d/m/Y H:i" }} —
+{{ n.utilisateur.username|default:"—" }} : {{ n.message }}</li>
+{% empty %}<li class="small">Aucune notification.</li>{% endfor %}</ul></div>
+</section>
+{% endblock %}

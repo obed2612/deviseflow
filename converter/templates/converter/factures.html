@@ -1,0 +1,23 @@
+{% extends "converter/base.html" %}
+{% block titre %}Factures et dépenses{% endblock %}
+{% block contenu %}
+<h1>Factures et dépenses multi-devises</h1>
+<p class="lead">Équivalent euro au taux indicatif du {{ meta.date_taux }}
+({{ meta.source }}).</p>
+<section class="grid2">
+<form class="card" method="post">{% csrf_token %}<h2>Nouvelle pièce</h2>
+{{ form.non_field_errors }}
+{% for champ in form %}<label for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+{{ champ }}{{ champ.errors }}{% endfor %}
+<button class="btn" type="submit">Enregistrer</button></form>
+<div class="card"><h2>Mes pièces</h2>
+<table><tr><th scope="col">Date</th><th scope="col">Libellé</th>
+<th scope="col">Montant</th><th scope="col">≈ EUR</th><th scope="col">Statut</th></tr>
+{% for ligne in lignes %}<tr><td>{{ ligne.facture.date_piece }}</td>
+<td>{{ ligne.facture.get_type_piece_display }} — {{ ligne.facture.libelle }}
+{% if ligne.facture.budget %}<br><span class="small">{{ ligne.facture.budget.nom }}</span>{% endif %}</td>
+<td><strong>{{ ligne.facture.montant }} {{ ligne.facture.devise_id }}</strong></td>
+<td>{{ ligne.eur|default:"—" }}</td><td>{{ ligne.facture.get_statut_display }}</td></tr>
+{% empty %}<tr><td colspan="5" class="small">Aucune pièce enregistrée.</td></tr>{% endfor %}
+</table></div></section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "converter/base.html" %}
+{% block titre %}Abonnements{% endblock %}
+{% block contenu %}
+<h1>Abonnements simulés</h1>
+<p class="lead">Plan courant : <strong>{{ profil.get_plan_display }}</strong>.
+Activation de démonstration pour la présentation, aucun paiement réel.</p>
+{% include "converter/_plans.html" %}
+<section class="card"><h2>Historique</h2><ul>
+{% for a in historique %}<li>{{ a.debut|date:"d/m/Y H:i" }} —
+{{ a.get_plan_display }} · {{ a.prix_mensuel }} €/mois · {{ a.get_statut_display }}</li>
+{% empty %}<li class="small">Aucun abonnement simulé pour le moment.</li>{% endfor %}
+</ul></section>
+{% endblock %}

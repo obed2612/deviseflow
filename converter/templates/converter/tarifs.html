@@ -1,0 +1,8 @@
+{% extends "converter/base.html" %}
+{% block titre %}Tarifs{% endblock %}
+{% block contenu %}
+<h1>Tarifs de présentation</h1>
+<p class="lead">Offres présentées pour la soutenance de fin d'année. Dans ce MVP,
+l'activation est simulée : aucun paiement réel, aucune carte demandée.</p>
+{% include "converter/_plans.html" %}
+{% endblock %}

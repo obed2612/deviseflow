@@ -1,0 +1,23 @@
+{% extends "converter/base.html" %}
+{% block titre %}Budgets{% endblock %}
+{% block contenu %}
+<h1>Budgets voyage et projet</h1>
+<p class="lead">Avancement calculé depuis vos dépenses, converties dans la devise
+du budget au taux indicatif du {{ meta.date_taux }} ({{ meta.source }}).</p>
+<section class="grid2">
+<form class="card" method="post">{% csrf_token %}<h2>Nouveau budget</h2>
+{{ form.non_field_errors }}
+{% for champ in form %}<label for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+{{ champ }}{{ champ.errors }}{% endfor %}
+<button class="btn" type="submit">Créer le budget</button></form>
+<div class="card"><h2>Mes budgets</h2>
+{% for ligne in lignes %}<p><strong>{{ ligne.budget.nom }}</strong>
+({{ ligne.budget.get_type_budget_display }})<br>
+Dépensé {{ ligne.depense }} · cible {{ ligne.budget.montant_cible }}
+{{ ligne.budget.devise_id }} · restant {{ ligne.restant }} — {{ ligne.pct }} %</p>
+<div class="barre" role="progressbar" aria-valuenow="{{ ligne.pct }}"
+aria-valuemin="0" aria-valuemax="100" aria-label="Avancement {{ ligne.budget.nom }}">
+<span style="width:{{ ligne.pct }}%"></span></div>
+{% empty %}<p class="small">Aucun budget pour le moment.</p>{% endfor %}</div>
+</section>
+{% endblock %}

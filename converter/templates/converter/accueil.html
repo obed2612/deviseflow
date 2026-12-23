@@ -1,0 +1,33 @@
+{% extends "converter/base.html" %}
+{% block titre %}DeviseFlow{% endblock %}
+{% block contenu %}
+<section class="hero">
+<div><p class="kicker">Convertissez, suivez, anticipez</p>
+<h1>Vos devises, en toute transparence.</h1>
+<p class="lead">Assistant multi-devises pour freelances et micro-PME : taux réels
+sourcés et horodatés, alertes de seuil, budgets voyage et projet, factures et
+dépenses multi-devises, rapports exportables.</p>
+<p class="small">Source : <strong>{{ meta.source }}</strong> ·
+Date du taux : <strong>{{ meta.date_taux }}</strong> ·
+Récupéré le {{ meta.recupere_le|date:"d/m/Y à H:i" }} (Europe/Paris) ·
+<span class="etat {% if meta.api_ok %}ok{% else %}ko{% endif %}">
+{% if meta.api_ok %}API connectée{% else %}API indisponible — fallback{% endif %}</span></p>
+{% if meta.demo %}<p class="alerte-demo">⚠ Données de démonstration : l'API est
+indisponible et la base est vide.</p>{% endif %}
+<p><a class="btn-nav" href="{% url 'inscription' %}">Créer un compte gratuit</a>
+<a class="btn2 lien" href="{% url 'fonctionnalites' %}">Découvrir les fonctionnalités</a></p>
+</div>
+{% include "converter/_convertisseur.html" %}
+</section>
+{% include "converter/_graphique.html" %}
+<section><h2>Pourquoi DeviseFlow</h2><div class="grid3">
+<article class="card"><h3>Taux transparents</h3><p>Taux de référence BCE via
+Frankfurter, source et date affichées sur chaque conversion. Aucune marge cachée :
+DeviseFlow informe, il ne change pas d'argent.</p></article>
+<article class="card"><h3>Suivi au quotidien</h3><p>Alertes de seuil journalisées,
+budgets voyage et projet, factures et dépenses converties en euros au taux du jour.</p></article>
+<article class="card"><h3>Rapports prêts à partager</h3><p>Synthèse imprimable et
+export CSV pour votre comptabilité ou votre client, avec la source des taux.</p></article>
+</div></section>
+<section><h2>Offres de présentation</h2>{% include "converter/_plans.html" %}</section>
+{% endblock %}

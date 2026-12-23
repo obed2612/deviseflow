@@ -1,27 +1,66 @@
-# DeviseFlow — POC technique
+# DeviseFlow — MVP de présentation
 
-Projet final de Bachelor (ESTIAM) : transformer un convertisseur monétaire en SaaS de conversion et de suivi multi-devises.
+MVP du projet final Bachelor d'Obed Mboma, construit à partir du POC technique
+validé (décision GO). Site web professionnel et couche SaaS de démonstration,
+pour la présentation de fin d'année : société fictive présentée comme validée,
+abonnements simulés, aucun paiement réel, aucune détention ni transfert de fonds,
+taux indicatifs sourcés Banque centrale européenne via l'API Frankfurter
+(gratuite, sans clé).
 
-Ce POC Django prouve la faisabilité technique : taux réels Frankfurter / Banque centrale européenne, 11 devises, historique 30 jours, alertes de seuil, fallback sur dernier taux connu, 10 tests automatisés verts. Décision : GO pour le MVP.
+## Fonctionnalités
 
-## Technologies
-Python, Django, PostgreSQL (SQLite en local), Docker, API Frankfurter.
+- **Site** : accueil avec convertisseur, fonctionnalités, tarifs de présentation,
+  inscription, connexion, dashboard, responsive, accessibilité de base
+  (lien d'évitement, labels, focus visible, rôles ARIA sur graphique et barres).
+- **Cœur POC conservé** : 11 devises, taux croisés via EUR, calculs Decimal,
+  historique graphique 30 jours, fallback cache base puis démonstration signalée.
+- **SaaS de démonstration** : comptes et rôles (utilisateur/admin), alertes de
+  seuil vérifiées au dashboard et journalisées avec e-mail simulé (console locale,
+  aucun envoi réel par défaut), budgets voyage/projet avec avancement, factures
+  et dépenses multi-devises rattachables à un budget, rapport imprimable et
+  export CSV, abonnements simulés, page d'administration.
+- **API REST** documentée sur `/api/` : `/api/devises/`, `/api/taux/`,
+  `/api/convertir/?montant=100&source=EUR&cible=USD`,
+  `/api/historique/?source=EUR&cible=USD`.
 
-## Lancer en local
+## Lancement local (SQLite)
+
 ```bash
-cp .env.example .env   # renseigner DJANGO_SECRET_KEY
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
+python manage.py seed_demo        # données de démonstration locales
 python manage.py runserver
+# http://127.0.0.1:8000/  — compte démo local : demo / demo-deviseflow
 ```
-Ou `docker compose up`.
 
-## Documents
-- Rapport du POC : `docs/rapport-poc-deviseflow.pdf`
-- Captures : `captures/`
+## Tests
 
-Niveau honnête : POC académique, taux quotidiens indicatifs, pas encore d'authentification ni d'abonnements (couche SaaS du MVP).
+```bash
+python manage.py test   # 18 tests : POC + comptes, rôles, budgets, API, exports
+```
 
----
-Projet d'Obed Mboma — Bachelor 3 Développeur Data App & Design (ESTIAM), en recherche d'alternance Data / IA / DevOps en Île-de-France.
-Portfolio : https://obed2612.github.io/portfolio/
+## PostgreSQL (cible SaaS)
+
+```bash
+cp .env.example .env    # renseigner DATABASE_URL et DJANGO_SECRET_KEY
+docker compose up       # Django + PostgreSQL 16
+```
+
+## Structure
+
+- `converter/services.py` — cœur Data : API, cache BDD, fallback, conversion.
+- `converter/models.py` — devises, taux, conversions, alertes, profils et rôles,
+  budgets, factures, abonnements simulés, journal des notifications.
+- `converter/views.py` — site, dashboard, SaaS de démonstration, admin, API.
+- `converter/templates/converter/` — pages navy/orange, responsive.
+- `converter/management/commands/seed_demo.py` — données de démonstration.
+- `captures/` — captures desktop et mobile du rendu réel.
+- `rapport-mvp-deviseflow.pdf` — rapport MVP : construit, limites, suite.
+
+## Limites franches
+
+Taux quotidiens BCE (pas de temps réel, pas de franc CFA), SQLite en local
+(PostgreSQL configuré via docker-compose), e-mails d'alerte simulés et journalisés
+sans SMTP, abonnements simulés sans prestataire de paiement, API sans clés ni
+quotas. Ce sont les étapes de production, hors périmètre de la présentation.

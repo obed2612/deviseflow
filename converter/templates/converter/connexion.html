@@ -1,0 +1,14 @@
+{% extends "converter/base.html" %}
+{% block titre %}Connexion{% endblock %}
+{% block contenu %}
+<section class="hero"><div><p class="kicker">Espace utilisateur</p>
+<h1>Bon retour sur DeviseFlow</h1>
+<p class="lead">Retrouvez vos alertes, budgets, factures et rapports.</p></div>
+<form class="card" method="post">{% csrf_token %}<h2>Connexion</h2>
+{{ form.non_field_errors }}
+{% for champ in form %}<label for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+{{ champ }}{{ champ.errors }}{% endfor %}
+<button class="btn" type="submit">Se connecter</button>
+<p class="small">Pas encore de compte ? <a href="{% url 'inscription' %}">S'inscrire</a></p>
+</form></section>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% load static %}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block titre %}DeviseFlow{% endblock %} — Convertissez, suivez, anticipez</title>
+<meta name="description" content="DeviseFlow, assistant multi-devises pour freelances et micro-PME : taux BCE sourcés, alertes, budgets, factures et rapports. Taux indicatifs, sans détention de fonds.">
+<link rel="stylesheet" href="{% static 'converter/style.css' %}"></head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header><nav class="nav" aria-label="Navigation principale">
+<a class="logo" href="{% url 'accueil' %}">Devise<span>Flow</span></a>
+<span class="badge">MVP — présentation Bachelor</span><div class="sp"></div>
+<a href="{% url 'fonctionnalites' %}">Fonctionnalités</a>
+<a href="{% url 'tarifs' %}">Tarifs</a>
+<a href="{% url 'api_doc' %}">API</a>
+{% if user.is_authenticated %}
+<a href="{% url 'dashboard' %}">Dashboard</a>
+<a href="{% url 'budgets' %}">Budgets</a>
+<a href="{% url 'factures' %}">Factures</a>
+<a href="{% url 'rapport' %}">Rapport</a>
+{% if user.profil.est_admin %}<a href="{% url 'administration' %}">Admin</a>{% endif %}
+<form method="post" action="{% url 'deconnexion' %}" class="inline">{% csrf_token %}
+<button class="btn2" type="submit">Déconnexion ({{ user.username }})</button></form>
+{% else %}
+<a href="{% url 'connexion' %}">Connexion</a>
+<a class="btn-nav" href="{% url 'inscription' %}">Créer un compte</a>
+{% endif %}
+</nav></header>
+<main id="contenu">
+{% for message in messages %}<p class="flash {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+{% block contenu %}{% endblock %}
+<p class="small avert">Taux indicatifs à but d'information uniquement : ils ne
+constituent ni une offre de change, ni un conseil financier. DeviseFlow ne détient
+ni ne transfère de fonds. Société et abonnements présentés en démonstration pour
+la soutenance de fin d'année.</p>
+</main>
+<footer><div class="foot"><strong>DeviseFlow SAS</strong>
+<span>Assistant multi-devises pour freelances et micro-PME</span>
+<span>Projet final Bachelor Data App &amp; Design — ESTIAM</span></div></footer>
+{% block scripts %}{% endblock %}
+</body></html>

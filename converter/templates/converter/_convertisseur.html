@@ -1,0 +1,12 @@
+<form class="card" method="post">{% csrf_token %}
+<h2>Convertisseur</h2>
+{{ form.non_field_errors }}
+<label for="{{ form.montant.id_for_label }}">{{ form.montant.label }}</label>{{ form.montant }}{{ form.montant.errors }}
+<div class="duo"><div><label for="{{ form.source.id_for_label }}">{{ form.source.label }}</label>{{ form.source }}</div>
+<div><label for="{{ form.cible.id_for_label }}">{{ form.cible.label }}</label>{{ form.cible }}</div></div>
+<button class="btn" name="convertir" type="submit">Convertir</button>
+{% if resultat is not None %}
+<p class="result">{{ resultat }} {{ cible }}</p>
+<p class="small">1 {{ source }} = {{ taux_applique|floatformat:6 }} {{ cible }}
+· taux indicatif du {{ meta.date_taux }} · {{ meta.source }}</p>{% endif %}
+</form>

@@ -1,0 +1,59 @@
+{% extends "converter/base.html" %}
+{% block titre %}Dashboard{% endblock %}
+{% block contenu %}
+<p class="kicker">Dashboard</p>
+<h1>Bonjour {{ user.username }}</h1>
+<p class="lead">Plan <strong>{{ profil.get_plan_display }}</strong> ·
+rôle {{ profil.get_role_display }}{% if profil.entreprise %} · {{ profil.entreprise }}{% endif %}
+· {{ nb_alertes }} alerte(s) active(s)
+{% if abonnement %}· abonnement {{ abonnement.get_plan_display }} simulé{% endif %}</p>
+<section class="hero">
+<div class="card"><h2>Mes budgets</h2>
+{% for ligne in budgets %}<p><strong>{{ ligne.budget.nom }}</strong>
+({{ ligne.budget.get_type_budget_display }})<br>
+{{ ligne.depense }} / {{ ligne.budget.montant_cible }} {{ ligne.budget.devise_id }}
+— {{ ligne.pct }} %</p>
+<div class="barre" role="progressbar" aria-valuenow="{{ ligne.pct }}"
+aria-valuemin="0" aria-valuemax="100" aria-label="Avancement {{ ligne.budget.nom }}">
+<span style="width:{{ ligne.pct }}%"></span></div>
+{% empty %}<p class="small">Aucun budget. <a href="{% url 'budgets' %}">Créer un budget</a></p>{% endfor %}
+<p><a class="btn2 lien" href="{% url 'budgets' %}">Gérer mes budgets</a>
+<a class="btn2 lien" href="{% url 'factures' %}">Mes factures</a>
+<a class="btn2 lien" href="{% url 'rapport' %}">Mon rapport</a></p></div>
+{% include "converter/_convertisseur.html" %}
+</section>
+{% include "converter/_graphique.html" %}
+<section class="grid2">
+<div class="card"><h2>Alertes de seuil</h2>
+<form method="post" action="{% url 'creer_alerte' %}">{% csrf_token %}
+<div class="duo"><div><label>De</label>{{ alerte_form.source }}</div>
+<div><label>Vers</label>{{ alerte_form.cible }}</div></div>
+<div class="duo"><div><label>Seuil</label>{{ alerte_form.seuil }}</div>
+<div><label>Sens</label>{{ alerte_form.sens }}</div></div>
+<button class="btn2" type="submit">Créer l'alerte</button></form>
+<ul>{% for item in alertes %}<li>{{ item.alerte.devise_source_id }} →
+{{ item.alerte.devise_cible_id }} {{ item.alerte.get_sens_display }}
+{{ item.alerte.seuil }} · actuel {{ item.actuel|floatformat:6 }} ·
+{% if item.declenchee %}<strong class="ok">déclenchée</strong>
+{% elif item.alerte.active %}en attente{% else %}inactive{% endif %}
+<form method="post" action="{% url 'basculer_alerte' item.alerte.pk %}" class="inline">
+{% csrf_token %}<button class="btn2 petit" type="submit">
+{% if item.alerte.active %}Désactiver{% else %}Activer{% endif %}</button></form></li>
+{% empty %}<li class="small">Aucune alerte pour le moment.</li>{% endfor %}</ul>
+<h3>Journal des notifications (e-mails simulés)</h3>
+<ul>{% for n in notifications %}<li>{{ n.cree_le|date:"d/m/Y H:i" }} — {{ n.message }}</li>
+{% empty %}<li class="small">Aucune notification journalisée.</li>{% endfor %}</ul></div>
+<div class="card"><h2>Conversions récentes</h2>
+<table><tr><th scope="col">Montant</th><th scope="col">Résultat</th>
+<th scope="col">Taux</th><th scope="col">Date</th></tr>
+{% for c in conversions %}<tr><td>{{ c.montant }} {{ c.devise_source_id }}</td>
+<td><strong>{{ c.resultat }} {{ c.devise_cible_id }}</strong></td>
+<td>{{ c.taux_applique|floatformat:6 }}</td><td>{{ c.date_taux }}</td></tr>
+{% empty %}<tr><td colspan="4" class="small">Aucune conversion enregistrée.</td></tr>
+{% endfor %}</table>
+<h3>Dernières factures et dépenses</h3>
+<ul>{% for f in factures %}<li>{{ f.date_piece }} — {{ f.libelle }} :
+<strong>{{ f.montant }} {{ f.devise_id }}</strong> ({{ f.get_statut_display }})</li>
+{% empty %}<li class="small">Aucune pièce. <a href="{% url 'factures' %}">Ajouter une pièce</a></li>{% endfor %}</ul>
+</div></section>
+{% endblock %}

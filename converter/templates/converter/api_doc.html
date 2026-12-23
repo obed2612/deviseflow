@@ -1,0 +1,28 @@
+{% extends "converter/base.html" %}
+{% block titre %}API REST{% endblock %}
+{% block contenu %}
+<h1>API REST DeviseFlow</h1>
+<p class="lead">API simple en JSON, taux indicatifs sourcés BCE via Frankfurter.
+Aucune clé requise dans ce MVP de présentation.</p>
+<section class="card"><h2>Points d'accès</h2>
+<table><tr><th scope="col">Méthode</th><th scope="col">URL</th><th scope="col">Description</th></tr>
+<tr><td>GET</td><td><a href="{% url 'api_devises' %}">/api/devises/</a></td>
+<td>Les 11 devises supportées</td></tr>
+<tr><td>GET</td><td><a href="{% url 'api_taux' %}">/api/taux/</a></td>
+<td>Taux du jour base EUR, source, date, état API</td></tr>
+<tr><td>GET</td><td><a href="/api/convertir/?montant=100&amp;source=EUR&amp;cible=USD">/api/convertir/?montant=100&amp;source=EUR&amp;cible=USD</a></td>
+<td>Conversion avec taux appliqué</td></tr>
+<tr><td>GET</td><td><a href="/api/historique/?source=EUR&amp;cible=USD">/api/historique/?source=EUR&amp;cible=USD</a></td>
+<td>Historique 30 jours du taux croisé</td></tr></table>
+<h2>Exemple de réponse</h2>
+<pre>{
+  "montant": "100", "source": "EUR", "cible": "USD",
+  "resultat": "106.90", "taux_applique": "1.069",
+  "date_taux": "2026-12-22",
+  "source_taux": "Frankfurter — taux de référence BCE",
+  "taux_indicatifs": true
+}</pre>
+<p class="small">Erreurs : JSON {"erreur": "..."} avec statut 400 si le montant ou
+la devise est invalide. Évolution SaaS : clés d'accès, quotas par plan,
+authentification et journalisation des appels.</p></section>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "converter/base.html" %}
+{% block titre %}Rapport{% endblock %}
+{% block contenu %}
+<h1>Rapport multi-devises</h1>
+<p class="lead">Synthèse au taux indicatif du {{ meta.date_taux }} ({{ meta.source }}).
+<a class="btn2 lien" href="{% url 'rapport_csv' %}">Exporter en CSV</a>
+<button class="btn2" type="button" onclick="window.print()">Imprimer / PDF</button></p>
+<section class="grid3">
+<article class="card"><h2>Factures</h2><p class="result">{{ total_factures }} EUR</p></article>
+<article class="card"><h2>Dépenses</h2><p class="result">{{ total_depenses }} EUR</p></article>
+<article class="card"><h2>Solde indicatif</h2><p class="result">{{ solde }} EUR</p></article>
+</section>
+<section class="card"><h2>Détail des pièces</h2>
+<table><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Libellé</th>
+<th scope="col">Montant</th><th scope="col">≈ EUR</th><th scope="col">Budget</th></tr>
+{% for ligne in lignes %}<tr><td>{{ ligne.facture.date_piece }}</td>
+<td>{{ ligne.facture.get_type_piece_display }}</td><td>{{ ligne.facture.libelle }}</td>
+<td><strong>{{ ligne.facture.montant }} {{ ligne.facture.devise_id }}</strong></td>
+<td>{{ ligne.eur }}</td><td>{{ ligne.facture.budget.nom|default:"—" }}</td></tr>
+{% empty %}<tr><td colspan="6" class="small">Aucune pièce dans le rapport.</td></tr>{% endfor %}
+</table></section>
+<section class="grid2">
+<div class="card"><h2>Conversions récentes</h2><ul>
+{% for c in conversions %}<li>{{ c.montant }} {{ c.devise_source_id }} →
+<strong>{{ c.resultat }} {{ c.devise_cible_id }}</strong> ({{ c.date_taux }})</li>
+{% empty %}<li class="small">Aucune conversion.</li>{% endfor %}</ul></div>
+<div class="card"><h2>Alertes journalisées</h2><ul>
+{% for n in notifications %}<li>{{ n.cree_le|date:"d/m/Y H:i" }} — {{ n.message }}</li>
+{% empty %}<li class="small">Aucune alerte journalisée.</li>{% endfor %}</ul></div>
+</section>
+{% endblock %}

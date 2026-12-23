@@ -1,0 +1,30 @@
+<section class="grid2">
+<div class="card"><h2>Historique {{ source }} → {{ cible }} (30 jours)</h2>
+<canvas id="graph" width="640" height="260" role="img"
+aria-label="Graphique d'historique du taux {{ source }} vers {{ cible }} sur 30 jours"></canvas>
+<p class="small">{% if histo_api %}Historique récupéré via l'API Frankfurter (BCE).
+{% else %}Historique reconstruit depuis la base locale (fallback).{% endif %}</p></div>
+<div class="card"><h2>Taux du jour — 1 EUR =</h2>
+<table><tr><th scope="col">Devise</th><th scope="col">Taux</th></tr>
+{% for code, valeur in taux_table %}<tr><td><strong>{{ code }}</strong></td>
+<td>{{ valeur|floatformat:6 }}</td></tr>{% endfor %}</table></div>
+</section>
+<script>
+const points = {{ points_json|safe }};
+const cv = document.getElementById('graph'), ctx = cv.getContext('2d');
+if (points.length > 1) {
+  const vals = points.map(p => p[1]);
+  const min = Math.min(...vals), max = Math.max(...vals), pad = (max-min)*0.15 || 0.01;
+  const X = i => 34 + i*(cv.width-48)/(points.length-1);
+  const Y = v => cv.height-30 - (v-min+pad)*(cv.height-56)/((max-min)+2*pad);
+  ctx.strokeStyle = '#dbe3ef'; ctx.fillStyle = '#5b6b82'; ctx.font = '12px Arial';
+  [min, max].forEach(v => { ctx.beginPath(); ctx.moveTo(34, Y(v));
+    ctx.lineTo(cv.width-14, Y(v)); ctx.stroke(); ctx.fillText(v.toFixed(4), 2, Y(v)+4); });
+  ctx.strokeStyle = '#ff7a1a'; ctx.lineWidth = 3; ctx.beginPath();
+  points.forEach((p,i) => i ? ctx.lineTo(X(i), Y(p[1])) : ctx.moveTo(X(i), Y(p[1])));
+  ctx.stroke(); ctx.fillStyle = '#5b6b82';
+  ctx.fillText(points[0][0], 34, cv.height-8);
+  ctx.fillText(points[points.length-1][0], cv.width-90, cv.height-8);
+} else { ctx.fillStyle = '#5b6b82'; ctx.font = '14px Arial';
+  ctx.fillText('Historique indisponible pour le moment.', 20, 40); }
+</script>

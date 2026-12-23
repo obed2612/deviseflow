@@ -1,0 +1,12 @@
+<section class="plans" aria-label="Offres DeviseFlow">
+{% for plan in plans %}<article class="card plan">
+<h3>{{ plan.nom }}</h3><p class="prix">{{ plan.prix }}</p>
+<ul>{% for d in plan.details %}<li>{{ d }}</li>{% endfor %}</ul>
+{% if user.is_authenticated %}
+<form method="post" action="{% url 'abonnements' %}">{% csrf_token %}
+<input type="hidden" name="plan" value="{{ plan.code }}">
+<button class="btn2" type="submit">Activer en simulation</button></form>
+{% else %}<a class="btn2 lien" href="{% url 'inscription' %}">Commencer</a>{% endif %}
+</article>{% endfor %}</section>
+<p class="small">Tarifs de présentation pour la soutenance. Abonnements simulés :
+aucun paiement réel n'est demandé ni encaissé dans ce MVP.</p>

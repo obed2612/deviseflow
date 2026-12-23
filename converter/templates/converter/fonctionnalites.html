@@ -1,0 +1,27 @@
+{% extends "converter/base.html" %}
+{% block titre %}Fonctionnalités{% endblock %}
+{% block contenu %}
+<h1>Fonctionnalités</h1>
+<p class="lead">Le MVP reprend le cœur prouvé par le POC et ajoute la couche SaaS
+de démonstration présentée en soutenance.</p>
+<div class="grid3">
+<article class="card"><h2>Convertisseur sourcé</h2><p>11 devises, taux croisés via
+l'euro, calculs en Decimal, source BCE et date du taux sur chaque résultat.</p></article>
+<article class="card"><h2>Historique 30 jours</h2><p>Graphique du taux croisé,
+récupéré via l'API ou reconstruit depuis la base locale en fallback.</p></article>
+<article class="card"><h2>Alertes de seuil</h2><p>Créez une alerte ≥ ou ≤ un seuil :
+elle est vérifiée à chaque visite du dashboard et journalisée, e-mail simulé.</p></article>
+<article class="card"><h2>Budgets</h2><p>Budgets voyage ou projet en devise cible,
+avancement calculé depuis vos dépenses converties au taux du jour.</p></article>
+<article class="card"><h2>Factures et dépenses</h2><p>Pièces multi-devises rattachées
+à un budget, équivalent euro automatique, statuts en attente, payée, annulée.</p></article>
+<article class="card"><h2>Rapports exportables</h2><p>Synthèse avec totaux et solde,
+export CSV, conversions récentes et journal des alertes.</p></article>
+<article class="card"><h2>Comptes et rôles</h2><p>Inscription, connexion, profil avec
+rôle utilisateur ou administrateur et plan courant.</p></article>
+<article class="card"><h2>Abonnements simulés</h2><p>Activation des offres en
+simulation pour la présentation, sans aucun paiement réel.</p></article>
+<article class="card"><h2>API REST</h2><p>Devises, taux, conversion et historique en
+JSON, documentés sur la page API.</p></article>
+</div>
+{% endblock %}

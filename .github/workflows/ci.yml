@@ -1,0 +1,36 @@
+name: CI DeviseFlow
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  tests-django:
+    name: Tests Django
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installer les dépendances
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Vérifier la configuration Django
+        env:
+          DJANGO_DEBUG: "0"
+        run: python manage.py check
+
+      - name: Lancer les tests automatisés
+        env:
+          DJANGO_DEBUG: "0"
+        run: python manage.py test --verbosity=2

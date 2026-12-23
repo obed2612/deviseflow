@@ -1,0 +1,20 @@
+# Cible production / démonstration : Django + PostgreSQL.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: deviseflow
+      POSTGRES_USER: deviseflow
+      POSTGRES_PASSWORD: deviseflow-local
+    volumes: [pgdata:/var/lib/postgresql/data]
+  web:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes: [.:/app]
+    command: sh -c "pip install -r requirements.txt && python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    environment:
+      DATABASE_URL: postgres://deviseflow:deviseflow-local@db:5432/deviseflow
+      DJANGO_ALLOWED_HOSTS: "*"
+    ports: ["8000:8000"]
+    depends_on: [db]
+volumes: {pgdata: {}}
